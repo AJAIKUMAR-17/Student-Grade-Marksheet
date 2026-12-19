@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institution Settings</title>
+
+    <link rel="stylesheet" th:href="@{/css/institution.css}">
+</head>
+<body>
+
+    <div class="institution-container">
+
+        <div class="institution-card">
+
+            <div class="institution-icon">🏫</div>
+
+            <h1>Institution Settings</h1>
+
+            <p>Set up your College or School details for student marksheets.</p>
+
+            <form th:action="@{/saveInstitution}"
+                  method="post"
+                  th:object="${settings}">
+
+                <label>College / School Name</label>
+
+                <input type="text"
+                       th:field="*{institutionName}"
+                       placeholder="Enter your College / School Name"
+                       required>
+
+                <button type="submit">Save Institution Name</button>
+
+            </form>
+
+            <a th:href="@{/}" class="back-link">← Back to Dashboard</a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

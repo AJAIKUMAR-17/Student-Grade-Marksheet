@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Details</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Student Details</h1>
+
+    <h2>Personal Information</h2>
+
+    <p><strong>Name:</strong>
+        <span th:text="${student.name}"></span>
+    </p>
+
+    <p><strong>Roll Number:</strong>
+        <span th:text="${student.rollNumber}"></span>
+    </p>
+    <p><strong>Department:</strong>
+        <span th:text="${student.department}"></span>
+    </p>
+
+    <h2>Subject-wise Marks</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Maximum Marks</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="subject : ${subjects}">
+                <td th:text="${subject.name}"></td>
+
+                <td th:text="${student.subjectMarks.getOrDefault(subject.name, 0)}"></td>
+
+                <td>100</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Final Result</h2>
+
+    <p><strong>Total:</strong>
+        <span th:text="|${student.totalMarks} / ${student.maximumMarks}|"></span>
+    </p>
+
+    <p><strong>Percentage:</strong>
+        <span th:text="${student.percentage}"></span>%
+    </p>
+
+    <p><strong>Grade:</strong>
+        <span th:text="${student.grade}"></span>
+    </p>
+
+    <p><strong>Result:</strong>
+        <span th:text="${student.resultStatus}"></span>
+    </p>
+
+    <br>
+
+    
+
+<a th:href="@{/downloadMarksheet/{id}(id=${student.id})}">
+    <button type="button">⬇️ Download Marksheet PDF</button>
+</a>
+
+    <a th:href="@{/}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

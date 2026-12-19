@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Marksheet</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav class="navbar" id="top">
+
+    <div class="nav-logo">
+        Student Marks
+    </div>
+
+    <div class="nav-links">
+        <a href="#">Home</a>
+        <a th:href="@{/institution}">College Settings</a>
+        <a href="#addStudent">Add Student</a>
+        <a href="#studentRecords">Student Records</a>
+    </div>
+
+</nav>
+
+<div class="container">
+    <button type="button" id="themeToggle" onclick="toggleTheme()">
+    🌙 Dark Mode
+</button>
+
+    <h1>Student Grade Marksheet</h1>
+    <div class="dashboard" id="dashboard">
+        
+    <div class="summary-card">
+        <h3>Total Students</h3>
+        <h2 th:text="${totalStudents}">0</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>Total Subjects</h3>
+        <h2 th:text="${subjects.size()}">0</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>Maximum Marks</h3>
+        <h2 th:text="${subjects.size() * 100}">0</h2>
+    </div>
+    <div class="summary-card">
+        <h3>Highest Percentage</h3>
+        <h2 th:text="${#numbers.formatDecimal(highestPercentage, 1, 2)} + '%'">0%</h2>
+    </div>
+    <div class="summary-card">
+        <h3>Lowest Percentage</h3>
+        <h2 th:text="${#numbers.formatDecimal(lowestPercentage, 1, 2)} + '%'">0%</h2>
+    </div>
+    <div class="summary-card">
+        <h3>Class Average</h3>
+        <h2 th:text="${#numbers.formatDecimal(averagePercentage, 1, 2)} + '%'">0%</h2>
+
+    </div>
+
+    <div class="summary-card">
+        <h3>Passed Students</h3>
+        <h2 th:text="${passedStudents}">0</h2>
+    </div>
+    <div class="summary-card">
+        <h3>Failed Students</h3>
+        <h2 th:text="${failedStudents}">0</h2>
+    </div>
+    <div class="chart-card">
+        <h2>Student Performance Chart</h2>
+        <div class="chart-container">
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+    <div class="result-chart-card">
+        <h2>Student Pass/Fail Analysis</h2>
+        <div class="result-chart-container">
+            <canvas id="resultChart"></canvas>
+        </div>
+    </div>
+</div>
+<div class="subject-management">
+
+    <h2>Manage Subjects</h2>
+    <p>Add or remove subjects for the entire class.</p>
+
+    <form action="/addSubject" method="post">
+        <label for="subjectName">New Subject Name:</label>
+
+        <input
+            type="text"
+            id="subjectName"
+            name="subjectName"
+            placeholder="Enter subject name"
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">➕ Add Subject</button>
+    </form>
+    <h3>Current Subjects</h3>
+    <ul>
+        <li th:each="subject : ${subjects}">
+            <span th:text="${subject.name}"></span>
+
+            <a
+                th:href="@{/deleteSubject/{id}(id=${subject.id})}"
+                onclick="return confirm('Delete this subject for all students?')">
+                Remove
+            </a>
+        </li>
+    </ul>
+
+</div>
+    <p class="subtitle">Enter student details and subject marks</p>
+
+    <form id="addStudent" action="/saveStudent" method="post" enctype="multipart/form-data" autocomplete="off">
+        <label>Student Name:</label>
+        <input type="text" id="name" name="name" required autocomplete="off">
+
+        <label>Roll Number:</label>
+        <input type="text" id="roll" name="rollNumber" required autocomplete="off">
+        <label>Department:</label>
+        <input type="text" id="department" name="department"  placeholder="Enter department (e.g. CSE)" required autocomplete="off">
+        <button type="button" onclick="clearDepartment()">
+    Clear Department
+</button>
+        <h3>Subject Marks</h3>
+
+<div th:each="subject : ${subjects}">
+
+    <label th:text="${subject.name} + ':'"></label>
+
+    <input
+    type="number"
+    class="subject-mark"
+    th:name="${subject.name}"
+    min="0"
+    max="100"
+    required
+    >
+
+</div>
+
+        <br>
+
+        <button type="button" onclick="calculateResult()">
+            Calculate Result
+        </button>
+
+        <br><br>
+
+        <button type="submit">Save Student</button>
+
+        <br><br>
+
+        <button type="reset" onclick="document.getElementById('result').innerHTML = ''">
+            Clear Form
+        </button>
+
+    </form>
+
+    <div id="result"></div>
+
+<hr>
+
+<h2 id="studentRecords">Student Records</h2>
+<p>Previously saved student details</p>
+<a href="/export">
+    <button type="button">📥 Download Excel</button>
+</a>
+<a href="/exportPDF">
+    <button type="button">📄 Download PDF</button>
+</a>
+<input
+    type="text"
+    id="searchInput"
+    placeholder="Search by student name or roll number..."
+    onkeyup="searchStudent()"
+>
+<select id="gradeFilter" onchange="filterByGrade()">
+    <option value="">All Grades</option>
+    <option value="A+">A+</option>
+    <option value="A">A</option>
+    <option value="B">B</option>
+    <option value="C">C</option>
+    <option value="D">D</option>
+    <option value="E">E</option>
+    <option value="F">F</option>
+</select>
+<select id="sortOption" onchange="sortStudents()">
+    <option value="">Sort Students</option>
+    <option value="nameAsc">Name (A–Z)</option>
+    <option value="nameDesc">Name (Z–A)</option>
+    <option value="highToLow">Percentage (Highest First)</option>
+    <option value="lowToHigh">Percentage (Lowest First)</option>
+</select>
+<table id="studentTable">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Roll Number</th>
+            <th>Department</th>
+            <th th:each="subject : ${subjects}"th:text="${subject.name}"></th>
+
+            <th>Total</th>
+            <th>Percentage</th>
+            <th>Grade</th>
+            <th>Result Status</th>
+            <th>Action</th>
+            <th>Edit</th>
+            <th>View</th>
+        </tr>    
+    </thead>
+    <tbody>
+        <tr th:each="student, iterStat : ${students}">
+            <td th:text="${iterStat.count}"></td>
+            <td th:text="${student.name}"></td>
+            <td th:text="${student.rollNumber}"></td>
+            <td th:text="${student.department}"></td>
+            <td th:each="subject : ${subjects}"th:text="${student.subjectMarks.getOrDefault(subject.name, 0)}">
+
+            </td>
+
+            <td th:text="|${student.totalMarks} / ${student.maximumMarks}|"></td>
+            <td th:text="${student.percentage} + '%'"></td>
+
+            <td th:text="${student.grade}"th:class="${student.grade == 'A+' ? 'grade-aplus' : 'grade-' + #strings.toLowerCase(student.grade)}">
+
+            </td>
+
+        <td th:text="${student.resultStatus}"
+            th:class="${student.resultStatus == 'PASS'} ? 'pass-status' : 'fail-status'">
+        </td>
+
+        <td>
+            <a th:href="@{/deleteStudent/{id}(id=${student.id})}"
+               onclick="return confirm('Are you sure you want to delete this student?')">Delete</a>
+        </td>
+
+        <td>
+            <a th:href="@{/editStudent/{id}(id=${student.id})}">Edit</a>
+        </td>
+
+        <td>
+            <a th:href="@{/viewStudent/{id}(id=${student.id})}">View</a>
+        </td>
+    </tr>
+</tbody>
+
+
+</table>
+
+
+</div>
+
+<script>
+
+
+function calculateResult() {
+
+    let name = document.getElementById("name").value;
+    let roll = document.getElementById("roll").value;
+    let department = document.getElementById("department").value;
+    let fields = document.querySelectorAll(".subject-mark");
+
+    if (name.trim() === "" || roll.trim() === "" || department.trim() === "") {
+        alert("Please enter student details");
+        return;
+    }
+
+    if (fields.length === 0) {
+        alert("Please add at least one subject first");
+        return;
+    }
+
+    let marks = Array.from(fields).map(field =>
+        Number(field.value)
+    );
+
+    if (
+        Array.from(fields).some(field => field.value === "") ||
+        marks.some(mark =>
+            !Number.isInteger(mark) || mark < 0 || mark > 100
+        )
+    ) {
+        alert("Please enter valid marks between 0 and 100");
+        return;
+    }
+
+    let total = marks.reduce((sum, mark) => sum + mark, 0);
+    let percentage = total / marks.length;
+
+    let grade;
+
+    if (marks.some(mark => mark < 35)) {
+        grade = "F";
+    } else if (percentage >= 90) {
+        grade = "A+";
+    } else if (percentage >= 80) {
+        grade = "A";
+    } else if (percentage >= 70) {
+        grade = "B";
+    } else if (percentage >= 60) {
+        grade = "C";
+    } else if (percentage >= 50) {
+        grade = "D";
+    } else {
+        grade = "E";
+    }
+
+    document.getElementById("result").innerHTML = `
+        <h2>Student Result</h2>
+        <p>Name: ${name}</p>
+        <p>Roll Number: ${roll}</p>
+        <p>Total Marks: ${total} / ${marks.length * 100}</p>
+        <p>Percentage: ${percentage.toFixed(2)}%</p>
+        <p>Grade: <span class="grade-${grade.toLowerCase().replace('+', 'plus')}">${grade}</span></p>
+    `;
+}
+
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    let isDark = document.body.classList.contains("dark-mode");
+
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+
+    updateThemeButton();
+}
+
+function updateThemeButton() {
+    let button = document.getElementById("themeToggle");
+
+    if (document.body.classList.contains("dark-mode")) {
+        button.innerHTML = "☀️ Light Mode";
+    } else {
+        button.innerHTML = "🌙 Dark Mode";
+    }
+}
+
+window.onload = function() {
+    let savedTheme = localStorage.getItem("theme");
+
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+
+    updateThemeButton();
+};
+
+function searchStudent() {
+
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let selectedGrade = document.getElementById("gradeFilter").value;
+
+    let rows = document.querySelectorAll("#studentTable tbody tr");
+
+    rows.forEach(row => {
+
+        let name = row.cells[1].textContent.toLowerCase();
+        let roll = row.cells[2].textContent.toLowerCase();
+
+        // Find Grade column dynamically
+        let grade = row.cells[row.cells.length - 5].textContent.trim();
+
+        let matchesSearch = name.includes(input) || roll.includes(input);
+        let matchesGrade = selectedGrade === "" || grade === selectedGrade;
+
+        if (matchesSearch && matchesGrade) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+
+
+function filterByGrade() {
+    searchStudent();
+}
+
+function sortStudents() {
+
+    let option = document.getElementById("sortOption").value;
+
+    let tbody = document.querySelector("#studentTable tbody");
+
+    let rows = Array.from(tbody.querySelectorAll("tr"));
+
+    rows.sort((a, b) => {
+
+        let nameA = a.cells[1].textContent.trim().toLowerCase();
+        let nameB = b.cells[1].textContent.trim().toLowerCase();
+
+        // Find Percentage column dynamically
+        let percentageIndex = a.cells.length - 6;
+
+        let percentageA = parseFloat(a.cells[percentageIndex].textContent);
+        let percentageB = parseFloat(b.cells[percentageIndex].textContent);
+
+        if (option === "nameAsc") {
+            return nameA.localeCompare(nameB);
+        }
+
+        if (option === "nameDesc") {
+            return nameB.localeCompare(nameA);
+        }
+
+        if (option === "highToLow") {
+            return percentageB - percentageA;
+        }
+
+        if (option === "lowToHigh") {
+            return percentageA - percentageB;
+        }
+
+        return 0;
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
+
+    searchStudent();
+}
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+
+    const studentNames = /*[[${students.![name]}]]*/ [];
+    const studentPercentages = /*[[${students.![percentage]}]]*/ [];
+
+    const ctx = document.getElementById('performanceChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: studentNames,
+            datasets: [{
+                label: 'Student Percentage',
+                data: studentPercentages,
+                backgroundColor: '#3b82f6',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: 'Percentage'
+                    }
+                }
+            }
+        }
+    });
+    const resultCtx = document.getElementById('resultChart');
+
+new Chart(resultCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Passed', 'Failed'],
+        datasets: [{
+            data: [
+                /*[[${passedStudents}]]*/ 0,
+                /*[[${failedStudents}]]*/ 0
+            ],
+            backgroundColor: ['#22c55e', '#ef4444']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+const departmentInput = document.getElementById("department");
+
+function loadDepartment() {
+    let savedDepartment = localStorage.getItem("fixedDepartment");
+
+    if (savedDepartment) {
+        departmentInput.value = savedDepartment;
+        departmentInput.readOnly = true;
+    }
+}
+
+departmentInput.addEventListener("change", function () {
+    let department = departmentInput.value.trim();
+
+    if (department !== "") {
+        localStorage.setItem("fixedDepartment", department);
+        departmentInput.readOnly = true;
+    }
+});
+
+function clearDepartment() {
+    if (confirm("Are you sure you want to change the department?")) {
+        localStorage.removeItem("fixedDepartment");
+        departmentInput.value = "";
+        departmentInput.readOnly = false;
+    }
+}
+
+loadDepartment();
+</script>
+
+</body>
+</html>

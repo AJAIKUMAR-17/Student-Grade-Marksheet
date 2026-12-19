@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Print Marksheet</title>
+</head>
+<body>
+
+    <iframe id="pdfFrame"
+            th:src="@{/viewMarksheetPDF/{id}(id=${student.id})}"
+            width="100%"
+            height="700px"
+            style="border: none;">
+    </iframe>
+
+    <script>
+        window.onload = function () {
+            const pdfFrame = document.getElementById("pdfFrame");
+
+            pdfFrame.onload = function () {
+                setTimeout(function () {
+                    pdfFrame.contentWindow.print();
+                }, 1000);
+            };
+        };
+    </script>
+
+</body>
+</html>

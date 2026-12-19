@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Student</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Edit Student Details</h1>
+
+    <form action="/updateStudent" method="post">
+
+        <input type="hidden" name="id" th:value="${student.id}">
+
+        <label>Student Name:</label>
+        <input type="text" name="name" th:value="${student.name}" required>
+
+        <label>Roll Number:</label>
+        <input type="text" name="rollNumber" th:value="${student.rollNumber}" required>
+
+        <h3>Subject Marks</h3>
+
+        <div th:each="subject : ${subjects}">
+
+            <label th:text="${subject.name} + ':'"></label>
+
+            <input
+                type="number"
+                th:name="${subject.name}"
+                th:value="${student.subjectMarks.getOrDefault(subject.name, 0)}"
+                min="0"
+                max="100"
+                required
+            >
+
+        </div>
+
+        <br><br>
+
+        <button type="submit">Update Student</button>
+
+        <a href="/">Cancel</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

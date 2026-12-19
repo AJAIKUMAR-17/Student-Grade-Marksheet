@@ -1,0 +1,80 @@
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fdfefe !important;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.institution-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    background: #fdfefe;
+}
+
+.institution-card {
+    width: 100%;
+    max-width: 550px;
+    padding: 45px;
+    background: #E8DDF2;
+    border: 1px solid #C2ACD9;
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(80, 50, 110, 0.15);
+    text-align: center;
+}
+
+.institution-icon {
+    font-size: 55px;
+    margin-bottom: 18px;
+}
+
+.institution-card h1 {
+    color: #513568;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.institution-card p {
+    color: #684A83;
+    margin-bottom: 25px;
+}
+
+.institution-card label {
+    display: block;
+    text-align: left;
+    color: #684A83;
+    font-weight: 600;
+}
+
+.institution-card input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0 20px;
+    background: #FFFDF7;
+    border: 1px solid #C2ACD9;
+    border-radius: 9px;
+}
+
+.institution-card button {
+    width: 100%;
+    background: #8064A2;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.institution-card button:hover {
+    background: #684A83;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #513568;
+    text-decoration: none;
+    font-weight: 600;
+}
